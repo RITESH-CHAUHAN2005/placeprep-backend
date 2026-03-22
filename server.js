@@ -460,6 +460,10 @@ app.use("/evaluate", aiLimiter);
 app.use("/analyze-resume", aiLimiter);
 app.use("/evaluate-solution", aiLimiter);
 
+app.get("/", (req, res) => {
+  res.json({ status: "PlacePrep backend live!" });
+});
+
 const registerSchema = z.object({
   name: z.string().trim().min(2, "Name is required"),
   email: z.string().trim().email("Valid email is required"),
