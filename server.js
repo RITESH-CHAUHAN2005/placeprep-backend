@@ -13,6 +13,20 @@ const { z } = require("zod");
 const FormData = require("form-data");
 require("dotenv").config();
 
+// Environment Validation
+const requiredEnvVars = ["GROQ_API_KEY"];
+const missingEnvVars = requiredEnvVars.filter(
+  (envVar) => !process.env[envVar]
+);
+
+if (missingEnvVars.length > 0) {
+  console.warn(
+    `⚠️  WARNING: Missing environment variables: ${missingEnvVars.join(", ")}`
+  );
+  console.warn("⚠️  AI evaluation will return fallback responses.");
+  console.warn("⚠️  Set these variables in your hosting platform to enable AI features.");
+}
+
 const upload = multer({ storage: multer.memoryStorage() });
 const resumeAnalysisCache = new Map();
 const JWT_SECRET = process.env.JWT_SECRET || "dev-secret-change-in-production";
@@ -461,7 +475,13 @@ app.use("/analyze-resume", aiLimiter);
 app.use("/evaluate-solution", aiLimiter);
 
 app.get("/", (req, res) => {
-  res.json({ status: "PlacePrep backend live!" });
+  res.json({
+    status: "PlacePrep backend live!",
+    version: "1.0.0",
+    timestamp: new Date().toISOString(),
+    groqEnabled: !!process.env.GROQ_API_KEY,
+    environment: process.env.NODE_ENV || "production",
+  });
 });
 
 const registerSchema = z.object({
